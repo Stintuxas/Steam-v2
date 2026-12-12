@@ -1,0 +1,5 @@
+{% extends 'base.html' %}{% import 'forms.html' as f %}{% block body %}<div class="row"><h1>Žaidimų valdymas</h1>{% if g.user.role=='publisher' %}<a class="btn primary" href="/submit">+ Pridėti žaidimą</a>{% endif %}</div>
+{% for x in games %}<article class="box"><span class="tag">{{ {'approved':'Paskelbtas','rejected':'Atmestas','removed':'Pašalintas','pending':'Laukia sprendimo'}[x.busena] }}</span><h2><a href="/game/{{ x.id }}">{{ x.pavadinimas }}</a></h2><p>{{ x.leidykla }} · {{ x.kaina|eur }}</p>{% if x.sprendimas %}<p>{{ x.sprendimas }}</p>{% endif %}
+<div class="actions">{% if x.busena=='pending' and g.user.role=='admin' %}{{ f.button('/manage/'~x.id~'/approve','Patvirtinti',primary=true) }}
+<form method="post" action="/manage/{{ x.id }}/reject">{{ f.token() }}{{ f.input('Atmetimo priežastis','reason',limit=255) }}<button>Atmesti</button></form>{% endif %}
+{% if x.busena!='removed' %}<details><summary>Šalinti žaidimą</summary>{{ f.button('/manage/'~x.id~'/remove','Patvirtinti šalinimą') }}</details>{% endif %}</div></article>{% else %}<p class="empty">Žaidimų dar nėra.</p>{% endfor %}{% endblock %}

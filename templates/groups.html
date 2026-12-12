@@ -1,0 +1,7 @@
+{% extends 'base.html' %}{% import 'forms.html' as f %}{% block body %}
+{% if group %}<a class="crumb" href="/groups">← Mano grupės</a><h1>{{ group.pavadinimas }}</h1><h2>Grupės žaidimai</h2>
+{% for x in lib if x.grupe %}<div class="row line"><a href="/game/{{ x.gid }}">{{ x.pavadinimas }}</a><form method="post">{{ f.token() }}<input type="hidden" name="entry" value="{{ x.id }}"><button name="action" value="remove">Pašalinti iš grupės</button></form></div>{% else %}<p class="empty">Grupė tuščia.</p>{% endfor %}
+{% set available=lib|rejectattr('grupe')|list %}{% if available %}<form class="box" method="post">{{ f.token() }}<label>Pridėti iš bibliotekos<select name="entry">{% for x in available %}<option value="{{ x.id }}">{{ x.pavadinimas }}</option>{% endfor %}</select></label><button name="action" value="add">Pridėti</button></form>{% endif %}
+<details class="box"><summary>Tvarkyti grupę</summary><form method="post">{{ f.token() }}{{ f.input('Pavadinimas','name',limit=80,value=group.pavadinimas) }}<button name="action" value="rename">Pervadinti</button></form><hr>{{ f.button(request.path,'Šalinti grupę','delete') }}</details>
+{% else %}<a class="crumb" href="/library">← Biblioteka</a><h1>Mano grupės</h1>{% for x in groups %}<a class="line" href="/groups/{{ x.id }}">{{ x.pavadinimas }} →</a>{% else %}<p class="empty">Grupių dar nėra.</p>{% endfor %}
+<form class="box" method="post">{{ f.token() }}{{ f.input('Naujos grupės pavadinimas','name',limit=80) }}<button class="primary">Sukurti grupę</button></form>{% endif %}{% endblock %}

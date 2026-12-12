@@ -1,0 +1,7 @@
+{% extends 'base.html' %}{% import 'forms.html' as f %}{% set labels={'register':'Registracija','login':'Prisijungti','confirm':'Patvirtinti el. paštą'} %}
+{% block title %}{{ labels[mode] }}{% endblock %}{% block body %}<h1 class="head">{{ labels[mode] }}</h1><form class="box narrow" method="post">{{ f.token() }}
+{% if mode=='confirm' %}{{ f.input('Laiške gautas kodas','code') }}
+{% else %}{% if mode=='register' %}{{ f.input('Slapyvardis / leidyklos vardas','name',limit=80) }}<label>Paskyros tipas<select name="role"><option value="player">Žaidėjas</option><option value="publisher">Žaidimų leidėjas</option></select></label>{% endif %}
+{{ f.input('El. paštas','email','email',254) }}<label>Slaptažodis{% if mode=='register' %} (10–128 simbolių){% endif %}<input name="password" type="password" required maxlength="128" autocomplete="{{ 'new-password' if mode=='register' else 'current-password' }}"></label>{% endif %}
+<button class="primary">{{ labels[mode] }}</button></form><div class="actions">{% for key,path in [('login','/login'),('register','/register'),('confirm','/confirm')] if key!=mode %}<a class="btn" href="{{ path }}">{{ labels[key] }}</a>{% endfor %}</div>
+{% if mode=='confirm' %}<details class="box narrow"><summary>Siųsti naują kodą</summary><form method="post" action="/resend">{{ f.token() }}{{ f.input('El. paštas','email','email',254) }}<button>Siųsti</button></form></details>{% endif %}{% endblock %}

@@ -1,0 +1,8 @@
+{% macro token() %}<input type="hidden" name="csrf" value="{{ csrf() }}">{% endmacro %}
+{% macro button(url,label,action='',primary=false) %}<form method="post" action="{{ url }}">{{ token() }}{% if action %}<input type="hidden" name="action" value="{{ action }}">{% endif %}<button{% if primary %} class="primary"{% endif %}>{{ label }}</button></form>{% endmacro %}
+{% macro input(label,name,type='text',limit=120,value='') %}<label>{{ label }}<input required type="{{ type }}" name="{{ name }}" maxlength="{{ limit }}" value="{{ value }}"></label>{% endmacro %}
+{% macro area(label,name='body',value='',limit=2000) %}<label>{{ label }}<textarea required name="{{ name }}" maxlength="{{ limit }}">{{ value }}</textarea></label>{% endmacro %}
+{% macro hardware(prefix,device,cpu,gpu,systems) %}<div class="specfields">
+{% for key,label,options in [('cpu','Procesorius',cpu),('gpu','Vaizdo plokštė',gpu)] %}<label>{{ label }}<select name="{{ prefix }}{{ key }}">{% for model in options %}<option value="{{ loop.index }}" {% if device and device[key]==loop.index %}selected{% endif %}>{{ model }}</option>{% endfor %}</select></label>{% endfor %}
+{% for key,label,default,maximum in [('ramGB','RAM (GB)',8,2048),('diskoGB','Laisva vieta (GB)',30,100000)] %}<label>{{ label }}<input required type="number" name="{{ prefix }}{{ key }}" min="1" max="{{ maximum }}" value="{{ device[key] if device else default }}"></label>{% endfor %}
+<label>Operacinė sistema<select name="{{ prefix }}os">{% for os in systems %}<option {% if device and device.os==os %}selected{% endif %}>{{ os }}</option>{% endfor %}</select></label></div>{% endmacro %}

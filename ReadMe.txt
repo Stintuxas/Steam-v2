@@ -1,0 +1,1 @@
+Visa mysql perkelti cia reikia, kad veiktu svetaine

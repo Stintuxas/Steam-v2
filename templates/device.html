@@ -1,0 +1,6 @@
+{% extends 'base.html' %}{% import 'forms.html' as f %}{% block body %}<a class="crumb" href="/game/{{ game.id }}">← {{ game.pavadinimas }}</a><h1>Įrenginio tinkamumas</h1>
+{% if result %}<div class="box"><h2>{{ 'Atitinka rekomenduojamus reikalavimus' if not result[1][1] else 'Atitinka minimalius reikalavimus' if not result[0][1] else 'Neatitinka minimalių reikalavimų' }}</h2>
+<div class="tablewrap"><table><thead><tr><th>Komponentas</th><th>Tavo įrenginys</th><th>Minimalūs</th><th>Rekomenduojami</th></tr></thead><tbody>
+{% for key,label in [('cpu','Procesorius'),('gpu','Vaizdo plokštė'),('ramGB','RAM (GB)'),('diskoGB','Vieta (GB)'),('os','Sistema')] %}<tr><th>{{ label }}</th>{% for d in [saved,reqs[0],reqs[1]] %}<td>{{ cpu[d[key]-1] if key=='cpu' else gpu[d[key]-1] if key=='gpu' else d[key] }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>
+{% for kind,missing in result %}<p><b>{{ 'Minimalūs' if kind=='min' else 'Rekomenduojami' }}</b> · {{ 'Netinka: '~missing|join(', ') if missing else 'Visi komponentai tinka' }}</p>{% endfor %}</div>{% endif %}
+<form class="box" method="post">{{ f.token() }}<h2>Tavo įrenginys</h2><p class="muted">Pasirink modelius iš projekto įrangos katalogo.</p>{{ f.hardware('',saved,cpu,gpu,systems) }}<button class="primary">Išsaugoti ir palyginti</button></form>{% endblock %}

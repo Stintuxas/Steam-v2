@@ -1,0 +1,5 @@
+{% extends 'base.html' %}{% import 'forms.html' as f %}{% block body %}<h1>Pateikti žaidimą</h1><form class="box" method="post">{{ f.token() }}
+{{ f.input('Pavadinimas','name') }}{{ f.area('Žaidimo aprašymas') }}{{ f.input('Žanras','genre',limit=50) }}{{ f.input('Kūrėjas','developer',limit=100) }}
+<div class="specfields"><label>Kaina (€)<input required type="number" min="0" max="99999" step="0.01" name="price"></label>{{ f.input('Išleidimo data','release','date') }}
+<label>Amžiaus riba<input required type="number" name="age" min="0" max="18" value="0"></label><label>Viršelis<select name="art">{% for label in ['Kalnai','Miškas','Miestas','Dykuma','Ledynas','Naktis'] %}<option value="{{ loop.index0 }}">{{ label }}</option>{% endfor %}</select></label></div>
+{% for key,label in [('min_','Minimalūs reikalavimai'),('rec_','Rekomenduojami reikalavimai')] %}<h2>{{ label }}</h2>{{ f.hardware(key,none,cpu,gpu,systems) }}{% endfor %}<button class="primary">Pateikti patvirtinti</button></form>{% endblock %}

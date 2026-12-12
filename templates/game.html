@@ -1,0 +1,12 @@
+{% extends 'base.html' %}{% import 'forms.html' as f %}{% block title %}{{ game.pavadinimas }}{% endblock %}{% block body %}
+<a class="crumb" href="{{ '/library' if owned else '/' }}">← {{ 'Biblioteka' if owned else 'Parduotuvė' }}</a>
+<section class="hero" style="--art:url('/static/art{{ game.virselis }}.png')"><div><span class="over">{{ game.zanras }}</span><h1>{{ game.pavadinimas }}</h1><p>{{ game.aprasas }}</p><strong class="price">{{ game.kaina|eur }}</strong></div></section>
+<div class="actions">{% if g.user and g.user.role=='player' %}
+{% if owned %}{{ f.button('/play/'~game.id,'Baigti žaidimo sesiją' if owned.sesijosPradzia else 'Pradėti žaidimo sesiją','stop' if owned.sesijosPradzia else 'start',true) }}<span>Žaista {{ owned.zaistaSekundziu//60 }} min.</span>
+{% elif game.busena=='approved' %}{% if cart %}<a class="btn primary" href="/cart">Peržiūrėti krepšelį</a>{% else %}{{ f.button('/list/cart/'~game.id~'/add','Į krepšelį',primary=true) }}{% endif %}
+{{ f.button('/list/wish/'~game.id~('/remove' if wish else '/add'),'Pašalinti iš norų sąrašo' if wish else 'Į norų sąrašą') }}{% endif %}
+<a class="btn" href="/device/{{ game.id }}">Tikrinti įrenginį</a>{% elif not g.user %}<a href="/login" class="btn primary">Prisijungti ir pirkti</a>{% endif %}</div>
+<p class="muted">Kūrėjas – {{ game.kurejas }} · Leidėjas – {{ game.leidykla }} · Išleista {{ game.isleidimoData }} · Amžiaus riba {{ game.amziausRiba }}+</p>
+<h2>Sistemos reikalavimai</h2>{% for r in reqs %}<div class="line"><strong>{{ 'Minimalūs' if r.tipas=='min' else 'Rekomenduojami' }}</strong><p>{{ cpu[r.cpu-1] }} · {{ gpu[r.gpu-1] }} · {{ r.ramGB }} GB RAM · {{ r.diskoGB }} GB diske · {{ r.os }}</p></div>{% endfor %}
+<h2>Žaidėjų apžvalgos</h2>{% for r in reviews %}<div class="line"><strong>{{ r.slapyvardis }} · {{ r.ivertinimas }}/5</strong><p>{{ r.komentaras }}</p></div>{% else %}<p class="muted">Apžvalgų dar nėra.</p>{% endfor %}
+{% if owned %}<form class="box" method="post" action="/review/{{ game.id }}">{{ f.token() }}<label>Įvertinimas<select name="rating">{% for n in range(5,0,-1) %}<option>{{ n }}</option>{% endfor %}</select></label>{{ f.area('Tavo apžvalga',limit=500) }}<button>Išsaugoti apžvalgą</button></form>{% endif %}{% endblock %}
